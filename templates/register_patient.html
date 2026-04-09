@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration - OpenField Healthcare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1 class="auth-title">Patient Registration</h1>
+                <p class="auth-subtitle">Create your account to get started with your healthcare journey</p>
+            </div>
+
+            <form method="POST" action="/register/patient" class="auth-form" onsubmit="return validatePassword()">
+                <div class="form-group">
+                    <label for="name"><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                    <input type="text" id="phone" name="phone" placeholder="Enter your 10-digit phone number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" name="password" placeholder="Create a strong password" required onkeyup="checkPasswordStrength()">
+                    <div class="password-strength">
+                        <div class="strength-bar" id="bar1"></div>
+                        <div class="strength-bar" id="bar2"></div>
+                        <div class="strength-bar" id="bar3"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password"><i class="fas fa-lock"></i> Confirm Password</label>
+                    <input type="password" id="confirm_password" placeholder="Re-enter your password" required>
+                </div>
+
+                <div id="error" class="auth-error" style="display: none;"></div>
+
+                <button type="submit" class="auth-submit">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="/login/patient">Sign in here</a></p>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="/" class="auth-back"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+    function checkPasswordStrength() {
+        const password = document.getElementById("password").value;
+        const bars = [document.getElementById("bar1"), document.getElementById("bar2"), document.getElementById("bar3")];
+
+        bars.forEach(bar => {
+            bar.classList.remove('active-weak', 'active-medium', 'active-strong');
+        });
+
+        if (password.length === 0) return;
+
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password) && /[!@#$%^&*]/.test(password)) strength++;
+
+        const strengthClass = strength === 1 ? 'active-weak' : strength === 2 ? 'active-medium' : 'active-strong';
+        for (let i = 0; i < strength; i++) {
+            bars[i].classList.add(strengthClass);
+        }
+    }
+
+    function validatePassword() {
+        const p = document.getElementById("password").value;
+        const c = document.getElementById("confirm_password").value;
+        const err = document.getElementById("error");
+
+        if (p !== c) {
+            err.innerHTML = '<i class="fas fa-exclamation-circle"></i> Passwords do not match!';
+            err.style.display = 'flex';
+            return false;
+        }
+        err.style.display = 'none';
+        return true;
+    }
+    </script>
+</body>
+</html>

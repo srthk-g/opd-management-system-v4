@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Add Patient Visit{% endblock %}
+
+{% block content %}
+<div style="max-width: 640px; margin: 0 auto;">
+    {% if saved %}
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        <div>Visit recorded successfully for <strong>{{ saved }}</strong>.</div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h1 class="card-title"><i class="fas fa-file-medical"></i> Add Patient Visit</h1>
+                <p class="card-subtitle">Record patient visit details and diagnosis</p>
+            </div>
+        </div>
+
+        <form method="POST" action="/doctor/add-visit" class="card-body">
+            <div class="form-group">
+                <label for="patient_id"><i class="fas fa-user"></i> Select Patient *</label>
+                <select name="patient_id" id="patient_id" required>
+                    <option value="" disabled selected>-- Select patient --</option>
+                    {% for p in patients %}
+                    <option value="{{ p['id'] }}">{{ p['name'] }} ({{ p['phone'] }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="visit_date"><i class="fas fa-calendar"></i> Visit Date *</label>
+                <input type="date" id="visit_date" name="visit_date" required>
+            </div>
+
+            <div class="form-group">
+                <label for="diagnosis"><i class="fas fa-stethoscope"></i> Diagnosis *</label>
+                <input type="text" id="diagnosis" name="diagnosis" placeholder="e.g. Viral fever" required>
+            </div>
+
+            <div class="form-group">
+                <label for="notes"><i class="fas fa-sticky-note"></i> Prescription / Notes</label>
+                <textarea id="notes" name="notes" placeholder="Medicines prescribed, instructions..."></textarea>
+            </div>
+
+            <div class="card-footer">
+                <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Visit</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

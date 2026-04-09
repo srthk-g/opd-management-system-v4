@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<!-- Availability Status -->
+<div style="background: linear-gradient(135deg, {% if available %}var(--secondary-light){% else %}rgba(231, 76, 60, 0.1){% endif %} 0%, {% if available %}var(--secondary){% else %}var(--danger){% endif %} 100%); color: {% if available %}white{% else %}var(--danger){% endif %}; padding: 24px; border-radius: var(--radius-lg); margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <p style="margin: 0; font-size: 12px; opacity: 0.9; text-transform: uppercase; font-weight: 500;">Your Current Status</p>
+        <p style="margin: 8px 0 0 0; font-size: 28px; font-weight: 800;">
+            {% if available %}<i class="fas fa-check-circle"></i> Available{% else %}<i class="fas fa-times-circle"></i> Not Available{% endif %}
+        </p>
+    </div>
+    <form method="POST" action="/doctor/toggle-availability">
+        <input type="hidden" name="new_value" value="{% if available %}0{% else %}1{% endif %}">
+        <button type="submit" class="btn {% if available %}btn-danger{% else %}btn-secondary{% endif %}">
+            {% if available %}<i class="fas fa-pause"></i> Mark Unavailable{% else %}<i class="fas fa-play"></i> Mark Available{% endif %}
+        </button>
+    </form>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid grid-3" style="margin-bottom: 40px;">
+    <div class="stat-card">
+        <div class="stat-label"><i class="fas fa-calendar-alt"></i> Today's Appointments</div>
+        <div class="stat-value">{{ (appointments|length) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label"><i class="fas fa-users"></i> Patients in Queue</div>
+        <div class="stat-value">{{ (queue|length) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label"><i class="fas fa-stethoscope"></i> Consultations</div>
+        <div class="stat-value">{{ (appointments|length) * 15 }} min</div>
+    </div>
+</div>
+
+<!-- Quick Action Cards -->
+<div class="grid grid-3" style="margin-bottom: 40px;">
+    <a href="{{ url_for('doctor_appointments') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: var(--primary-light); color: var(--primary);">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <h3 class="feature-title">View Appointments</h3>
+        <p class="feature-desc">Manage all your scheduled appointments and consultations</p>
+    </a>
+
+    <a href="{{ url_for('doctor_queue_status') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: var(--secondary-light); color: var(--secondary);">
+            <i class="fas fa-list-ul"></i>
+        </div>
+        <h3 class="feature-title">Queue Management</h3>
+        <p class="feature-desc">View patients waiting in the queue for consultation</p>
+    </a>
+
+    <a href="{{ url_for('doctor_prescribe') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: rgba(108, 92, 231, 0.1); color: var(--accent);">
+            <i class="fas fa-prescription-bottle"></i>
+        </div>
+        <h3 class="feature-title">Issue Prescription</h3>
+        <p class="feature-desc">Prescribe medications to your patients during consultations</p>
+    </a>
+
+    <a href="{{ url_for('doctor_order_tests') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: rgba(253, 203, 110, 0.1); color: var(--warning);">
+            <i class="fas fa-flask-vial"></i>
+        </div>
+        <h3 class="feature-title">Order Lab Tests</h3>
+        <p class="feature-desc">Order diagnostic tests and lab investigations for patients</p>
+    </a>
+
+    <a href="{{ url_for('doctor_add_visit') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: rgba(0, 184, 148, 0.1); color: var(--secondary);">
+            <i class="fas fa-file-medical"></i>
+        </div>
+        <h3 class="feature-title">Add Patient Visit</h3>
+        <p class="feature-desc">Record patient details and visit notes</p>
+    </a>
+
+    <a href="{{ url_for('doctor_patient_records') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: var(--primary-light); color: var(--primary);">
+            <i class="fas fa-folder-medical"></i>
+        </div>
+        <h3 class="feature-title">Patient Records</h3>
+        <p class="feature-desc">Access complete patient medical history and records</p>
+    </a>
+</div>
+
+<!-- Today's Appointments -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-calendar-alt"></i> Today's Appointments</h2>
+    </div>
+
+    <div class="card-body">
+        {% if appointments %}
+        <div style="display: grid; gap: 12px;">
+            {% for appt in appointments %}
+            <div style="background: white; padding: 16px; border-radius: var(--radius); border-left: 4px solid var(--primary); border: 1px solid var(--gray-200);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="margin: 0; font-weight: 600; font-size: 15px;">{{ appt['name'] }}</p>
+                        <p style="margin: 4px 0 0 0; font-size: 12px; color: var(--gray-600);"><i class="fas fa-clock"></i> {{ appt['date'] }} at {{ appt['time'] }}</p>
+                        <p style="margin: 4px 0 0 0; font-size: 12px; color: var(--gray-600);"><i class="fas fa-phone"></i> {{ appt['phone'] or 'N/A' }}</p>
+                    </div>
+                    <span class="badge badge-primary"><i class="fas fa-calendar-check"></i> Scheduled</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <p style="color: var(--gray-600); margin-bottom: 8px;"><i class="fas fa-calendar-times" style="font-size: 32px; opacity: 0.3;"></i></p>
+            <p style="color: var(--gray-600);">No appointments scheduled for today</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+

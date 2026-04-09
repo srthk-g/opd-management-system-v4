@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}My Lab Tests{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title"><i class="fas fa-flask-vial"></i> Lab Tests</h1>
+        <p class="card-subtitle">Test results and lab reports ordered by your doctor</p>
+    </div>
+
+    <div class="card-body">
+        {% if tests %}
+        <div style="display: grid; gap: 16px;">
+            {% for test in tests %}
+            <div style="background: white; border-left: 4px solid {% if test['status'] == 'completed' %}var(--secondary){% else %}var(--warning){% endif %}; padding: 16px; border-radius: var(--radius); border: 1px solid var(--gray-200);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                    <div>
+                        <h3 style="margin: 0 0 4px 0; font-size: 16px; font-weight: 600;"><i class="fas fa-vial"></i> {{ test['test_name'] }}</h3>
+                        <p style="margin: 0; color: var(--gray-600); font-size: 12px;"><i class="fas fa-user-md"></i> {{ test['doctor_name'] }}</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        {% if test['status'] == 'pending' %}
+                            <span class="badge badge-warning"><i class="fas fa-hourglass-half"></i> Pending</span>
+                        {% else %}
+                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> Completed</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <p style="margin: 0; font-size: 12px; color: var(--gray-600);"><i class="fas fa-calendar"></i> Ordered: {{ test['created_at'][:10] }}</p>
+                    {% if test['status'] == 'completed' %}
+                    <button class="btn btn-secondary" style="padding: 6px 12px; border-radius: var(--radius); border: none; cursor: pointer; font-size: 12px;"><i class="fas fa-download"></i> Download Report</button>
+                    {% endif %}
+                </div>
+
+                {% if test['result'] %}
+                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gray-200);">
+                    <p style="margin: 0; font-size: 12px; color: var(--gray-600);"><strong><i class="fas fa-file-test"></i> Result:</strong></p>
+                    <p style="margin: 4px 0 0 0; font-size: 14px;">{{ test['result'] }}</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <p style="color: var(--gray-600);"><i class="fas fa-flask" style="font-size: 32px; opacity: 0.3;"></i></p>
+            <p style="font-size: 18px; color: var(--gray-600); margin-bottom: 8px;">No lab tests ordered yet</p>
+            <p style="color: var(--gray-500); margin: 0;">When your doctor orders tests, they will appear here</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

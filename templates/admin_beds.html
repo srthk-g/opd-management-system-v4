@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Beds - Admin{% endblock %}
+
+{% block content %}
+<!-- Bed Availability -->
+<div class="card" style="margin-bottom: 32px;">
+    <div class="card-header">
+        <div>
+            <h1 class="card-title"><i class="fas fa-bed"></i> Bed Availability</h1>
+            <p class="card-subtitle">Current bed status across all room types</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-4">
+            {% for bed in beds %}
+            <div style="background: var(--gray-50); padding: 24px; border-radius: var(--radius); text-align: center; border: 2px solid {% if bed.available > 0 %}var(--secondary){% else %}var(--danger){% endif %};">
+                <p style="margin: 0; font-size: 12px; color: var(--gray-600); text-transform: uppercase; font-weight: 600;">{{ bed.room_type }}</p>
+                <p style="margin: 8px 0 4px 0; font-size: 28px; font-weight: 800; color: {% if bed.available > 0 %}var(--secondary){% else %}var(--danger){% endif %};">{{ bed.available }}</p>
+                <p style="margin: 0; font-size: 11px; color: var(--gray-500);">of {{ bed.total }} available</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Current Bookings -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title"><i class="fas fa-clipboard-list"></i> Current Bookings</h2>
+            <p class="card-subtitle">Active bed bookings and patient admissions</p>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if bookings %}
+        <div style="overflow-x: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-user"></i> Patient</th>
+                        <th><i class="fas fa-door-open"></i> Room Type</th>
+                        <th><i class="fas fa-calendar"></i> Admission Date</th>
+                        <th><i class="fas fa-check"></i> Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td><strong>{{ booking.patient }}</strong></td>
+                        <td><span class="badge badge-primary">{{ booking.room_type }}</span></td>
+                        <td>{{ booking.admission_date }}</td>
+                        <td>
+                            {% if booking.status == 'admitted' %}
+                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> Admitted</span>
+                            {% else %}
+                            <span class="badge badge-warning">{{ booking.status|title }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if booking.status == 'admitted' %}
+                            <form method="post" action="{{ url_for('discharge_patient', booking_id=booking.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt"></i> Discharge</button>
+                            </form>
+                            {% else %}
+                            <span style="color: var(--gray-400); font-size: 13px;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <p style="color: var(--gray-400);"><i class="fas fa-bed" style="font-size: 48px;"></i></p>
+            <p style="font-size: 18px; color: var(--gray-600); margin-top: 16px;">No active bookings</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

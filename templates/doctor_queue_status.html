@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Queue Management - Doctor{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title"><i class="fas fa-list-check"></i> Waiting Queue</h1>
+        <p class="card-subtitle">Patients waiting for your consultation</p>
+    </div>
+
+    <div class="card-body">
+        {% if queue %}
+        <div style="overflow-x: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;"><i class="fas fa-hashtag"></i> Position</th>
+                        <th><i class="fas fa-user"></i> Patient Name</th>
+                        <th><i class="fas fa-phone"></i> Phone</th>
+                        <th><i class="fas fa-calendar"></i> Appointment</th>
+                        <th><i class="fas fa-clock"></i> Waiting Since</th>
+                        <th><i class="fas fa-check"></i> Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in queue %}
+                    <tr>
+                        <td>
+                            <div style="width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800;">
+                                {{ q['queue_position'] }}
+                            </div>
+                        </td>
+                        <td><strong>{{ q['patient_name'] }}</strong></td>
+                        <td>{{ q['phone'] }}</td>
+                        <td>{{ q['date'] }} at {{ q['time'] }}</td>
+                        <td>{{ q['entry_time'][:5] }}</td>
+                        <td><span class="badge badge-primary"><i class="fas fa-circle"></i> {{ q['status']|title }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <p style="color: var(--gray-600);"><i class="fas fa-inbox" style="font-size: 32px; opacity: 0.3;"></i></p>
+            <p style="font-size: 18px; color: var(--gray-600); margin-bottom: 12px;">No patients in queue</p>
+            <p style="color: var(--gray-500);">All your scheduled consultations are complete or pending for later</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Refresh Info -->
+<div class="alert alert-info" style="margin-top: 24px;">
+    <i class="fas fa-sync-alt"></i>
+    <div><strong>💡 Tip:</strong> This page auto-refreshes every 15 seconds. You can also manually refresh to see the latest queue status.</div>
+</div>
+
+<script>
+    // Auto-refresh every 15 seconds
+    setTimeout(function() {
+        location.reload();
+    }, 15000);
+</script>
+{% endblock %}
+

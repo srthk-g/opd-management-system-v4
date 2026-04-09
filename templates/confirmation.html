@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Confirmed - OpenField Healthcare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card confirm-card">
+            <div class="confirm-icon success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="confirm-title success">Appointment Confirmed!</h2>
+            <p class="confirm-message">Thank you for booking with OpenField Healthcare. We look forward to seeing you.</p>
+            <a href="/" class="btn btn-primary btn-block">
+                <i class="fas fa-home"></i> Go to Home
+            </a>
+        </div>
+    </div>
+</body>
+</html>

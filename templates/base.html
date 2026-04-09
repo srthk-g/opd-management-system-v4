@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}OPD Management System{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <span class="brand-name">OpenField</span>
+                <span class="brand-tag">Healthcare</span>
+            </div>
+
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                {% if 'patient_id' in session %}
+                    <li><a href="{{ url_for('patient_dashboard') }}" class="nav-link"><i class="fas fa-user"></i> Dashboard</a></li>
+                    <li><a href="{{ url_for('patient_qr') }}" class="nav-link"><i class="fas fa-qrcode"></i> QR</a></li>
+                {% elif 'doctor_id' in session %}
+                    <li><a href="{{ url_for('doctor_dashboard') }}" class="nav-link"><i class="fas fa-stethoscope"></i> Dashboard</a></li>
+                    <li><a href="{{ url_for('doctor_appointments') }}" class="nav-link"><i class="fas fa-calendar"></i> Appointments</a></li>
+                {% elif 'admin_id' in session %}
+                    <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                    <li><a href="{{ url_for('admin_appointments') }}" class="nav-link"><i class="fas fa-calendar"></i> Appointments</a></li>
+                    <li><a href="{{ url_for('admin_bills') }}" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Bills</a></li>
+                {% elif session.get('inventory_manager') %}
+                    <li><a href="{{ url_for('inventory') }}" class="nav-link"><i class="fas fa-boxes"></i> Inventory</a></li>
+                {% endif %}
+            </ul>
+
+            <div class="navbar-user">
+                {% if 'patient_id' in session %}
+                    <span class="navbar-user-name"><i class="fas fa-user-circle"></i> {{ session.get('patient_name', 'Patient') }}</span>
+                {% elif 'doctor_id' in session %}
+                    <span class="navbar-user-name"><i class="fas fa-user-md"></i> {{ session.get('doctor_name', 'Doctor') }}</span>
+                {% elif 'admin_id' in session %}
+                    <span class="navbar-user-name"><i class="fas fa-shield-alt"></i> {{ session.get('admin_username', 'Admin') }}</span>
+                {% elif session.get('inventory_manager') %}
+                    <span class="navbar-user-name"><i class="fas fa-warehouse"></i> Manager</span>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content" style="max-width: 1400px; margin: 0 auto;">
+            <p>&copy; 2026 OpenField Healthcare. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#" class="footer-link">Privacy Policy</a>
+                <a href="#" class="footer-link">Terms of Service</a>
+                <a href="#" class="footer-link">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Common utility functions
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('show');
+                modal.style.display = 'flex';
+            }
+        }
+
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('show');
+                modal.style.display = 'none';
+            }
+        }
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR'
+            }).format(value);
+        }
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideModal(this.id);
+                }
+            });
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

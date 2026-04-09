@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Key Statistics -->
+<div class="grid grid-3" style="margin-bottom: 40px;">
+    <div class="stat-card">
+        <p class="stat-label"><i class="fas fa-users"></i> Total Patients</p>
+        <p class="stat-value">{{ stats.total_patients }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label"><i class="fas fa-user-md"></i> Total Doctors</p>
+        <p class="stat-value">{{ stats.total_doctors }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label"><i class="fas fa-calendar-alt"></i> Total Appointments</p>
+        <p class="stat-value">{{ stats.total_appointments }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label"><i class="fas fa-file-invoice-dollar"></i> Pending Bills</p>
+        <p class="stat-value" style="color: var(--warning);">{{ stats.pending_bills }}</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label"><i class="fas fa-bed"></i> Available Beds</p>
+        <p class="stat-value" style="color: var(--secondary);">{{ stats.available_beds }}</p>
+    </div>
+</div>
+
+<!-- Quick Management Links -->
+<div class="grid grid-3" style="margin-bottom: 40px;">
+    <a href="{{ url_for('admin_appointments') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: var(--primary-light); color: var(--primary);">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <h3 class="feature-title">Appointments</h3>
+        <p class="feature-desc">Manage and control all appointments across the hospital</p>
+    </a>
+
+    <a href="{{ url_for('admin_beds') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: rgba(102, 197, 231, 0.1); color: #66C5E7;">
+            <i class="fas fa-bed"></i>
+        </div>
+        <h3 class="feature-title">Bed Management</h3>
+        <p class="feature-desc">View and manage bed availability and room status</p>
+    </a>
+
+    <a href="{{ url_for('admin_bills') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: rgba(108, 92, 231, 0.1); color: var(--accent);">
+            <i class="fas fa-file-invoice-dollar"></i>
+        </div>
+        <h3 class="feature-title">Billing System</h3>
+        <p class="feature-desc">View all bills, payments, and financial transactions</p>
+    </a>
+
+    <a href="{{ url_for('inventory') }}" class="feature-card" style="cursor: pointer; text-decoration: none;">
+        <div class="feature-icon" style="background: rgba(253, 203, 110, 0.1); color: var(--warning);">
+            <i class="fas fa-boxes"></i>
+        </div>
+        <h3 class="feature-title">Inventory</h3>
+        <p class="feature-desc">Manage medicine stock and consumables inventory</p>
+    </a>
+</div>
+
+<!-- Recent Appointments -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-history"></i> Recent Appointments</h2>
+        <p class="card-subtitle">Latest 5 scheduled appointments</p>
+    </div>
+
+    <div class="card-body">
+        {% if recent_appointments %}
+        <div style="overflow-x: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-user"></i> Patient</th>
+                        <th><i class="fas fa-user-md"></i> Doctor</th>
+                        <th><i class="fas fa-calendar"></i> Date</th>
+                        <th><i class="fas fa-clock"></i> Time</th>
+                        <th><i class="fas fa-check"></i> Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in recent_appointments %}
+                    <tr>
+                        <td><strong>{{ appt.patient }}</strong></td>
+                        <td>Dr. {{ appt.doctor }}</td>
+                        <td>{{ appt.date }}</td>
+                        <td>{{ appt.time }}</td>
+                        <td><span class="badge badge-primary"><i class="fas fa-check-circle"></i> Scheduled</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <p style="color: var(--gray-600);"><i class="fas fa-calendar-times" style="font-size: 32px; opacity: 0.3;"></i></p>
+            <p style="color: var(--gray-600);">No recent appointments found</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+

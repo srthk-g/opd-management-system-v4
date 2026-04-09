@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Counseling{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 32px; text-align: center;">
+    <h1 style="font-size: 28px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px;">
+        <i class="fas fa-hand-holding-usd" style="color: var(--primary);"></i> Financial Counseling
+    </h1>
+    <p style="color: var(--gray-500);">View treatment prices and insurance coverage information</p>
+</div>
+
+{% if provider_name %}
+<div class="card" style="margin-bottom: 32px; background: var(--gradient-primary); color: white; border: none; box-shadow: var(--shadow-glow);">
+    <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.2); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <div>
+            <p style="margin: 0; font-size: 12px; opacity: 0.9; text-transform: uppercase; font-weight: 500;">Your Insurance Provider</p>
+            <p style="margin: 4px 0 0 0; font-size: 20px; font-weight: 700;">{{ provider_name }}</p>
+            <p style="margin: 4px 0 0 0; font-size: 14px; opacity: 0.9;">Coverage: {{ "%.0f"|format(insurance_pct * 100) }}%</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="grid grid-3">
+    {% for treatment in treatments %}
+    <div class="card" style="margin-bottom: 0;">
+        <h3 style="margin: 0 0 8px 0; font-size: 18px; font-weight: 600; color: var(--gray-900);">{{ treatment.name }}</h3>
+        <p style="color: var(--gray-500); font-size: 14px; margin-bottom: 20px;">{{ treatment.description or 'No description' }}</p>
+        <div style="border-top: 1px solid var(--gray-200); padding-top: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p style="margin: 0; font-size: 24px; font-weight: 700; color: var(--primary);">₹{{ treatment.base_price }}</p>
+                    {% if insurance_pct > 0 %}
+                    <p style="margin: 4px 0 0 0; font-size: 13px; color: var(--secondary); font-weight: 500;">
+                        <i class="fas fa-shield-alt"></i> Covered: ₹{{ "%.0f"|format(treatment.base_price * insurance_pct) }}
+                    </p>
+                    {% endif %}
+                </div>
+                {% if insurance_pct > 0 %}
+                <div style="text-align: right;">
+                    <p style="margin: 0; font-size: 11px; color: var(--gray-500); text-transform: uppercase;">You Pay</p>
+                    <p style="margin: 4px 0 0 0; font-size: 18px; font-weight: 700; color: var(--gray-900);">₹{{ "%.0f"|format(treatment.base_price * (1 - insurance_pct)) }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div style="text-align: center; margin-top: 32px;">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+</div>
+{% endblock %}

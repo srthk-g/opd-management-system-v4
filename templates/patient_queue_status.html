@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Queue Status{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    {% if queue %}
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title"><i class="fas fa-users"></i> Your Queue Position</h1>
+        </div>
+
+        <div class="card-body">
+            <!-- Queue Position Circle -->
+            <div style="text-align: center; margin-bottom: 40px;">
+                <div style="width: 150px; height: 150px; margin: 0 auto 20px; background: var(--gradient-primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: var(--shadow-glow);">
+                    <div>
+                        <p style="margin: 0; font-size: 12px; opacity: 0.9; text-transform: uppercase;"><i class="fas fa-queue"></i> Position in Queue</p>
+                        <p style="margin: 8px 0 0 0; font-size: 48px; font-weight: 800;">{{ queue['queue_position'] }}</p>
+                    </div>
+                </div>
+                <p style="font-size: 18px; margin-bottom: 8px;">You are <strong>#{{ queue['queue_position'] }}</strong> in queue</p>
+                {% if ahead > 0 %}
+                <p style="color: var(--gray-600); font-size: 14px;"><i class="fas fa-users"></i> {{ ahead }} patient(s) ahead of you</p>
+                {% else %}
+                <p style="color: var(--secondary); font-size: 14px;"><i class="fas fa-check-circle"></i> You're next!</p>
+                {% endif %}
+            </div>
+
+            <!-- Appointment Details -->
+            <div style="background: var(--gray-50); padding: 20px; border-radius: var(--radius); margin-bottom: 24px; border-left: 4px solid var(--secondary);">
+                <h3 style="margin: 0 0 16px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; color: var(--gray-600);"><i class="fas fa-file-alt"></i> Appointment Details</h3>
+                <div style="display: grid; gap: 12px;">
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: var(--gray-600); text-transform: uppercase; font-weight: 500;">Doctor</p>
+                        <p style="margin: 4px 0 0 0; font-weight: 600;"><i class="fas fa-user-md"></i> {{ queue['doctor_name'] }}</p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: var(--gray-600); text-transform: uppercase; font-weight: 500;">Date & Time</p>
+                        <p style="margin: 4px 0 0 0; font-weight: 600;"><i class="fas fa-calendar"></i> {{ queue['date'] }} at {{ queue['time'] }}</p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: var(--gray-600); text-transform: uppercase; font-weight: 500;">Status</p>
+                        <p style="margin: 4px 0 0 0;"><span class="badge badge-primary"><i class="fas fa-circle"></i> {{ queue['status']|title }}</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estimated Wait Time -->
+            <div style="background: var(--gradient-hero); color: white; padding: 20px; border-radius: var(--radius-lg); margin-bottom: 24px;">
+                <p style="margin: 0; font-size: 12px; opacity: 0.9; text-transform: uppercase;"><i class="fas fa-hourglass-end"></i> Estimated Wait Time</p>
+                <p style="margin: 8px 0 0 0; font-size: 24px; font-weight: 800;">~{{ (ahead * 15)|int }} minutes</p>
+                <p style="margin: 8px 0 0 0; font-size: 12px; opacity: 0.9;">Based on average 15 minutes per patient</p>
+            </div>
+
+            <!-- Instructions -->
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Please Note</strong>
+                    <ul style="margin: 8px 0 0 0; padding-left: 20px; font-size: 14px;">
+                        <li>Please arrive 10 minutes before your appointment time</li>
+                        <li>Bring your ID and health documents</li>
+                        <li>Your position in queue will update in real-time</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Refresh Button -->
+            <a href="{{ url_for('patient_queue_status') }}" class="btn btn-primary btn-block" style="text-align: center; text-decoration: none;"><i class="fas fa-sync-alt"></i> Refresh Status</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body" style="text-align: center; padding: 60px 20px;">
+            <p style="color: var(--gray-600);"><i class="fas fa-inbox" style="font-size: 32px; opacity: 0.3;"></i></p>
+            <p style="font-size: 18px; color: var(--gray-600); margin-bottom: 12px;">No active queue</p>
+            <p style="color: var(--gray-500); margin-bottom: 24px;">You don't have any pending appointments in the queue</p>
+            <a href="{{ url_for('patient_dashboard') }}" class="btn btn-primary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Auto-refresh every 30 seconds
+    setTimeout(function() {
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}
+

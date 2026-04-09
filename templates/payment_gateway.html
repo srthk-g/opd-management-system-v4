@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Gateway - Bill {{ bill['id'] }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title"><i class="fas fa-credit-card"></i> Secure Payment</h1>
+            <p class="card-subtitle">Complete your payment to confirm the service</p>
+        </div>
+
+        <div class="card-body">
+            <!-- Bill Summary -->
+            <div style="background: var(--gray-50); padding: 20px; border-radius: var(--radius); margin-bottom: 24px; border-left: 4px solid var(--primary);">
+                <h3 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600;"><i class="fas fa-file-invoice"></i> Bill Summary</h3>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-200);">
+                    <span>Total Amount</span>
+                    <strong>₹{{ "%.2f"|format(bill['total_amount']) }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-200);">
+                    <span>Insurance Coverage</span>
+                    <strong style="color: var(--secondary);">-₹{{ "%.2f"|format(bill['insurance_covered']) }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 18px;">
+                    <span><strong><i class="fas fa-money-bill"></i> Amount to Pay</strong></span>
+                    <strong style="color: var(--primary);">₹{{ "%.2f"|format(bill['payable_amount']) }}</strong>
+                </div>
+            </div>
+
+            <!-- Payment Method Selection -->
+            <form method="POST" action="">
+                <div class="form-group">
+                    <label style="margin-bottom: 16px; font-weight: 600;"><i class="fas fa-credit-card"></i> Select Payment Method</label>
+
+                    <div style="display: grid; gap: 12px;">
+                        <!-- Credit Card -->
+                        <label class="radio-card-label">
+                            <input type="radio" name="method" value="credit_card" checked style="margin-right: 12px;">
+                            <div style="flex: 1;">
+                                <strong style="display: block;"><i class="fas fa-credit-card"></i> Credit/Debit Card</strong>
+                                <small style="color: var(--gray-600);">Visa, Mastercard, RuPay</small>
+                            </div>
+                        </label>
+
+                        <!-- UPI -->
+                        <label class="radio-card-label">
+                            <input type="radio" name="method" value="upi" style="margin-right: 12px;">
+                            <div style="flex: 1;">
+                                <strong style="display: block;"><i class="fas fa-mobile-alt"></i> UPI</strong>
+                                <small style="color: var(--gray-600);">Google Pay, PhonePe, Paytm</small>
+                            </div>
+                        </label>
+
+                        <!-- Cash -->
+                        <label class="radio-card-label">
+                            <input type="radio" name="method" value="cash" style="margin-right: 12px;">
+                            <div style="flex: 1;">
+                                <strong style="display: block;"><i class="fas fa-money-bill-wave"></i> Cash/Offline</strong>
+                                <small style="color: var(--gray-600);">Pay at reception</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Info Box -->
+                <div class="alert alert-info" style="margin-bottom: 24px;">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>This is a MOCK payment gateway for demonstration. Your payment is secure and will be processed immediately.</div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                    <button type="submit" class="btn btn-secondary btn-block"><i class="fas fa-lock"></i> Proceed to Payment</button>
+                </div>
+                <a href="{{ url_for('patient_bills') }}" class="btn btn-outline btn-block"><i class="fas fa-times"></i> Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+

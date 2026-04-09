@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}My Prescriptions{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title"><i class="fas fa-prescription-bottle"></i> My Prescriptions</h1>
+        <p class="card-subtitle">Prescribed medications from your doctor visits</p>
+    </div>
+
+    <div class="card-body">
+        {% if prescriptions %}
+        <div style="display: grid; gap: 16px;">
+            {% for rx in prescriptions %}
+            <div style="background: white; border-left: 4px solid var(--primary); padding: 16px; border-radius: var(--radius); border: 1px solid var(--gray-200);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                    <div>
+                        <h3 style="margin: 0 0 4px 0; font-size: 16px; font-weight: 600;"><i class="fas fa-capsules"></i> {{ rx['medication'] }}</h3>
+                        <p style="margin: 0; color: var(--gray-600); font-size: 12px;"><i class="fas fa-user-md"></i> {{ rx['doctor_name'] }}</p>
+                    </div>
+                    <span class="badge badge-primary">{{ rx['created_at'][:10] }}</span>
+                </div>
+
+                <div class="grid grid-3" style="margin-bottom: 12px;">
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: var(--gray-600); text-transform: uppercase; font-weight: 500;"><i class="fas fa-prescription-bottle-alt"></i> Dosage</p>
+                        <p style="margin: 4px 0 0 0; font-weight: 600;">{{ rx['dosage'] }}</p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: var(--gray-600); text-transform: uppercase; font-weight: 500;"><i class="fas fa-calendar"></i> Duration</p>
+                        <p style="margin: 4px 0 0 0; font-weight: 600;">{{ rx['duration'] }}</p>
+                    </div>
+                </div>
+
+                {% if rx['notes'] %}
+                <p style="margin: 0; padding-top: 12px; border-top: 1px solid var(--gray-200); font-size: 12px; color: var(--gray-600);">
+                    <strong><i class="fas fa-sticky-note"></i> Notes:</strong> {{ rx['notes'] }}
+                </p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <p style="color: var(--gray-600);"><i class="fas fa-prescription-bottle" style="font-size: 32px; opacity: 0.3;"></i></p>
+            <p style="font-size: 18px; color: var(--gray-600); margin-bottom: 8px;">No prescriptions yet</p>
+            <p style="color: var(--gray-500); margin: 0;">Prescriptions from your doctor visits will appear here</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

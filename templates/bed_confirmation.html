@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bed Booking - OpenField Healthcare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card confirm-card">
+            {% if success %}
+            <div class="confirm-icon success">
+                <i class="fas fa-bed"></i>
+            </div>
+            <h2 class="confirm-title success">Bed Booked Successfully!</h2>
+            <p class="confirm-message">{{ message }}</p>
+            <div class="confirm-detail"><strong>Ward:</strong> {{ room_type }}</div>
+            <div class="confirm-detail"><strong>Admission Date:</strong> {{ admission_date }}</div>
+            <div style="margin-top: 32px;">
+                <a href="/patient/dashboard" class="btn btn-primary btn-block">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+            {% else %}
+            <div class="confirm-icon fail">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <h2 class="confirm-title fail">Booking Failed</h2>
+            <p class="confirm-message">{{ message }}</p>
+            <a href="/patient/dashboard" class="btn btn-primary btn-block">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
