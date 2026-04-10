@@ -7,6 +7,10 @@ import qrcode
 from io import BytesIO
 import base64
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "opd_secret_key_change_in_prod")
@@ -114,6 +118,7 @@ def login_patient():
         if user:
             session["patient_id"] = user["id"]
             session["patient_name"] = user["name"]
+            session["patient_email"] = user["email"]
             return redirect(url_for("patient_dashboard"))
         error = "Invalid phone number or password."
     return render_template("login_patient.html", error=error)
@@ -140,6 +145,7 @@ def patient_dashboard():
         "SELECT pq.queue_position, pq.status, a.date, a.time, d.name as doctor_name FROM patient_queue pq JOIN appointments a ON pq.appointment_id=a.id JOIN doctors d ON a.doctor_id=d.id WHERE pq.patient_id=? ORDER BY pq.entry_time DESC LIMIT 1",
         (session["patient_id"],)
     ).fetchone()
+    patient = db.execute("SELECT * FROM patients WHERE id=?", (session["patient_id"],)).fetchone()
     db.close()
     return render_template(
         "patient_dashboard.html",
@@ -147,8 +153,24 @@ def patient_dashboard():
         beds=beds,
         existing_booking=existing_booking,
         bills=bills,
-        queue=queue
+        queue=queue,
+        patient=patient
     )
+
+
+@app.route("/patient/update-email", methods=["GET", "POST"])
+def update_email():
+    if "patient_id" not in session:
+        return redirect(url_for("login_patient"))
+    if request.method == "POST":
+        email = request.form.get("email", "").strip()
+        db = get_db()
+        db.execute("UPDATE patients SET email=? WHERE id=?", (email, session["patient_id"]))
+        db.commit()
+        db.close()
+        session["patient_email"] = email
+        flash("Email updated successfully.")
+    return redirect(url_for("patient_dashboard"))
 
 
 # ── QR Code ─────────────────────────────────────────────
@@ -575,12 +597,14 @@ def send_reminder(appt_id):
             sender=app.config['MAIL_USERNAME'],
             recipients=[appt['email']]
         )
-        msg.body = f"Dear {appt['patient_name']},\n\nYou have an appointment with Dr. {appt['doctor_name']} on {appt['date']} at {appt['time']}.\n\nPlease arrive 15 minutes early.\n\nBest regards,\nHospital Team"
+        msg.body = f"Dear {appt['patient_name']},\n\nYou have an appointment with {appt['doctor_name']} on {appt['date']} at {appt['time']}.\n\nPlease arrive 15 minutes early.\n\nBest regards,\nHospital Team"
         try:
             mail.send(msg)
             flash("Reminder sent successfully.")
         except:
             flash("Failed to send email. Check mail config.")
+    else:
+        flash("Patient has not registered an email address for reminders.")
     return redirect(url_for("admin_appointments"))
 
 @app.route("/login/inventory", methods=["GET", "POST"])
